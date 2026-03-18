@@ -1,4 +1,5 @@
 `default_nettype none
+`timescale 1ns / 1ps
 
 module axi_i2c_master #(
   parameter C_I2C_SLAVE_ADDR_WIDTH = 7, // Slave address size.
@@ -44,32 +45,32 @@ module axi_i2c_master #(
   output wire S_SDA_PADOEN_O
 );
 
-  wire [C_I2C_SLAVE_ADDR_WIDTH-1:0] s_slave_addr; // Unified slave address between read and write address.
+  reg [C_I2C_SLAVE_ADDR_WIDTH-1:0] r_slave_addr; // Unified slave address between read and write address.
   always begin
     if (S_AXI_AWVALID & S_AXI_ARVALID) begin
-      s_slave_addr = 0;
+      r_slave_addr = 0;
     end else if (S_AXI_AWVALID) begin
-      s_slave_addr = S_AXI_AWADDR;
+      r_slave_addr = S_AXI_AWADDR;
     end else if(S_AXI_ARVALID) begin
-      s_slave_addr = S_AXI_ARADDR;
+      r_slave_addr = S_AXI_ARADDR;
     end else begin
-      s_slave_addr = 0;
+      r_slave_addr = 0;
     end
   end
 
 
-  wire [C_I2C_DATA_WIDTH-1:0] s_strobed_write_data; // Strobed write data.
+  reg [C_I2C_DATA_WIDTH-1:0] r_strobed_write_data; // Strobed write data.
   always begin
     if (S_AXI_WVALID) begin
-      for(i = 0; i < C_I2C_DATA_WIDTH; i = i + 1) begin
+      for(int i = 0; i < C_I2C_DATA_WIDTH; i = i + 1) begin
         if (S_AXI_WSTRB[i / 8]) begin
-          s_strobed_write_data[i] = S_AXI_WDATA[i];
+          r_strobed_write_data[i] = S_AXI_WDATA[i];
         end else begin
-          s_strobed_write_data[i] = 0;
+          r_strobed_write_data[i] = 0;
         end
       end
     end else begin
-      s_strobed_write_data = 0;
+      r_strobed_write_data = 0;
     end
   end
 
@@ -80,26 +81,11 @@ module axi_i2c_master #(
   assign s_enable = 1;
 
   wire s_slverr; // slaver error.
-  always begin
-    if(S_AXI_RRESP) begin
-      if(s_slverr) begin
-        S_AXI_RRESP = 2'b10;
-      end else begin
-        S_AXI_RRESP = 0;
-      end
-    end
+  assign S_AXI_RRESP = (S_AXI_RRESP & s_slverr) ? 2'b10 : 0;
+  assign S_AXI_BRESP = (S_AXI_BRESP & s_slverr) ? 2'b10 : 0;
 
-    if(S_AXI_BREADY) begin
-      if(s_slverr) begin
-        S_AXI_BRESP = 2'b10;
-      end else begin
-        S_AXI_BRESP = 0;
-      end
-    end
-  end
-
-  assign S_AXI_BVALID = S_AXI_BREADY;
   assign S_AXI_RVALID = S_AXI_RREADY;
+  assign S_AXI_BVALID = S_AXI_BREADY;
 
   wire s_ready;
   assign S_AXI_ARREADY = s_ready;
@@ -112,8 +98,8 @@ module axi_i2c_master #(
     .HCLK(S_AXI_ACLK),
     .HRESETn(S_AXI_ARESETN),
 
-    .PADDR(s_slave_addr),
-    .PWDATA(s_strobed_write_data),
+    .PADDR(r_slave_addr),
+    .PWDATA(r_strobed_write_data),
     .PWRITE(S_AXI_WVALID),
     .PSEL(s_select),
     .PENABLE(s_enable),

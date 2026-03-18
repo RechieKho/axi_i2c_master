@@ -20,11 +20,12 @@ set(SIMULATOR_NAME "simulator")
 
 set(3RD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
 set(APB_I2C_DIR "${3RD_PARTY_DIR}/apb_i2c")
+set(WBI2C_DIR "${3RD_PARTY_DIR}/wbi2c")
 set(SIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/sim")
 set(RTL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/rtl")
 set(TB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tb")
 
-set(VERILATE_TOP_MODULE "main")
+set(VERILATE_TOP_MODULE "axi_i2c_master")
 set(VERILATE_SOURCES
   "${TB_DIR}/main.sv"
   "${RTL_DIR}/axi_i2c_master.sv"
@@ -39,12 +40,27 @@ set(VERILATE_INCLUDE_DIRS
 set(
   SIM_CXX_SOURCES
   "${SIM_DIR}/main.cpp"
+  "${WBI2C_DIR}/bench/cpp/i2csim.cpp"
+  "${WBI2C_DIR}/bench/cpp/byteswap.cpp"
+)
+set(
+  SIM_INCLUDE_DIRS
+  "${WBI2C_DIR}/bench/cpp"
 )
 
 add_executable("${SIMULATOR_NAME}" ${SIM_CXX_SOURCES})
+target_include_directories(
+  "${SIMULATOR_NAME}"
+  PRIVATE ${SIM_INCLUDE_DIRS}
+)
+
 verilate("${SIMULATOR_NAME}"
   SOURCES ${VERILATE_SOURCES}
   TOP_MODULE "${VERILATE_TOP_MODULE}"
+  VERILATOR_ARGS
+    "--timing"
+    "--Wno-CASEINCOMPLETE"
+    "--Wno-WIDTHTRUNC"
+    "--Wno-WIDTHEXPAND"
   INCLUDE_DIRS ${VERILATE_INCLUDE_DIRS}
 )
-

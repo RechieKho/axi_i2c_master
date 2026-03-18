@@ -1,3 +1,6 @@
 [submodule "third_party/apb_i2c"]
 	path = third_party/apb_i2c
 	url = https://github.com/pulp-platform/apb_i2c.git
+[submodule "third_party/wbi2c"]
+	path = third_party/wbi2c
+	url = https://github.com/ZipCPU/wbi2c
