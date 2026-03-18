@@ -18,6 +18,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(SIMULATOR_NAME "simulator")
 
+set(3RD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+set(APB_I2C_DIR "${3RD_PARTY_DIR}/apb_i2c")
 set(SIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/sim")
 set(RTL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/rtl")
 set(TB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tb")
@@ -25,6 +27,13 @@ set(TB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tb")
 set(VERILATE_TOP_MODULE "main")
 set(VERILATE_SOURCES
   "${TB_DIR}/main.sv"
+  "${RTL_DIR}/axi_i2c_master.sv"
+  "${APB_I2C_DIR}/apb_i2c.sv"
+  "${APB_I2C_DIR}/i2c_master_bit_ctrl.sv"
+  "${APB_I2C_DIR}/i2c_master_byte_ctrl.sv"
+)
+set(VERILATE_INCLUDE_DIRS
+  "${APB_I2C_DIR}"
 )
 
 set(
@@ -36,5 +45,6 @@ add_executable("${SIMULATOR_NAME}" ${SIM_CXX_SOURCES})
 verilate("${SIMULATOR_NAME}"
   SOURCES ${VERILATE_SOURCES}
   TOP_MODULE "${VERILATE_TOP_MODULE}"
+  INCLUDE_DIRS ${VERILATE_INCLUDE_DIRS}
 )
 
