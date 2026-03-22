@@ -1,55 +1,44 @@
-#include "Vmain.h"
-#include "i2csim.h"
-#include "verilated.h"
-#include "verilated_vcd_c.h"
-#include <cstdio>
-#include <iostream>
+#include "Vi2c_master_axil_tb.h"
+#include <verilated.h>
+#include <verilated_vcd_c.h>
+// This header is often needed to reach internal signals like 'clk'
+#include "Vi2c_master_axil_tb___024root.h"
 
 int main(int argc, char **argv) {
-  // Create a Verilated context
-  VerilatedContext *contextp = new VerilatedContext;
-  contextp->commandArgs(argc, argv);
+  Verilated::commandArgs(argc, argv);
+  const std::unique_ptr<VerilatedContext> contextp{new VerilatedContext};
 
-  // Instantiate the top-level module
-  Vmain *top = new Vmain{contextp};
+  Vi2c_master_axil_tb *top = new Vi2c_master_axil_tb{contextp.get()};
+
+  // Setup Tracing
+  contextp->traceEverOn(true);
   VerilatedVcdC *tfp = new VerilatedVcdC;
+  top->trace(tfp, 99);
+  tfp->open("waveform.vcd");
 
-  auto tick = [top, contextp] {
-    top->eval();
+  // Initial Reset
+  top->rootp->clk = 0;
+  top->rootp->rst = 1;
+  for (int i = 0; i < 10; i++) {
     contextp->timeInc(1);
-  };
+    top->rootp->clk = !top->rootp->clk; // Toggle clock
+    top->eval();
+    tfp->dump(contextp->time());
+  }
+  top->rootp->rst = 0;
 
-  // Disappointment arrised from the lack of time.
+  // Main Simulation Loop
+  while (!contextp->gotFinish() && contextp->time() < 100000) {
+    contextp->timeInc(1);
 
-  // I2CSIMSLAVE slave(0x50);
+    // --- THIS IS THE TICK ---
+    top->rootp->clk = !top->rootp->clk;
 
-  // top->S_AXI_AWADDR = 0x50;
-  // top->S_AXI_WDATA = 0xDEADBEEF;
-  // top->S_AXI_WSTRB = 0xFF;
+    top->eval();
+    tfp->dump(contextp->time());
+  }
 
-  // top->S_AXI_AWVALID = 1;
-  // top->S_AXI_WVALID = 1;
-
-  // top->S_AXI_ACLK = 1;
-
-  // vluint64_t simtime = 0;
-
-  // while (!contextp->gotFinish()) {
-  //   // 1. Evaluate logic at the current time
-  //   top->S_AXI_ACLK = 0;
-  //   top->eval();
-  //   tfp->dump(simtime++);
-  //   top->S_AXI_ACLK = 1;
-  //   top->eval();
-  //   tfp->dump(simtime++);
-
-  //  std::cout << "SCL: " << bool(top->S_SCL_PAD_O)
-  //            << "SDA: " << bool(top->S_SDA_PAD_O) << std::endl;
-  //}
-
-  // Cleanup
-  delete tfp;
+  tfp->close();
   delete top;
-  delete contextp;
   return 0;
 }
