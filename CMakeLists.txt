@@ -18,25 +18,17 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(SIMULATOR_NAME "simulator")
 
-set(3RD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
-set(I2C_DIR "${3RD_PARTY_DIR}/verilog-i2c")
+set(THIRD_PARTY_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party")
+set(I2C_DIR "${THIRD_PARTY_DIR}/verilog-i2c")
 set(SIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/sim")
 set(RTL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/rtl")
 set(TB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tb")
 
-set(VERILATE_TOP_MODULE "i2c_master_axil_tb")
+set(VERILATE_TOP_MODULE "master_tb")
 set(VERILATE_SOURCES
-  "${TB_DIR}/i2c_master_axil_tb.v"
-  "${I2C_DIR}/rtl/axis_fifo.v"
-  "${I2C_DIR}/rtl/i2c_init.v"
-  "${I2C_DIR}/rtl/i2c_master.v"
-  "${I2C_DIR}/rtl/i2c_master_axil.v"
-  "${I2C_DIR}/rtl/i2c_master_wbs_16.v"
-  "${I2C_DIR}/rtl/i2c_master_wbs_8.v"
-  "${I2C_DIR}/rtl/i2c_single_reg.v"
-  "${I2C_DIR}/rtl/i2c_slave.v"
-  "${I2C_DIR}/rtl/i2c_slave_axil_master.v"
-  "${I2C_DIR}/rtl/i2c_slave_wbm.v"
+  "${RTL_DIR}/master.sv"
+  "${TB_DIR}/i2c_slave_echo.sv"
+  "${TB_DIR}/master_tb.sv"
 )
 set(VERILATE_INCLUDE_DIRS
   "${APB_I2C_DIR}"
@@ -61,13 +53,9 @@ verilate("${SIMULATOR_NAME}"
   SOURCES ${VERILATE_SOURCES}
   TOP_MODULE "${VERILATE_TOP_MODULE}"
   VERILATOR_ARGS
+    "-Wno-MULTIDRIVEN"
     "--timing"
-    "--Wno-CASEINCOMPLETE"
-    "--Wno-WIDTHTRUNC"
-    "--Wno-WIDTHEXPAND"
-    "--Wno-SELRANGE"
-    "--Wno-IMPLICIT"
-    "--Wno-PINMISSING"
     "--trace-vcd"
   INCLUDE_DIRS ${VERILATE_INCLUDE_DIRS}
+  PREFIX Vtop
 )
