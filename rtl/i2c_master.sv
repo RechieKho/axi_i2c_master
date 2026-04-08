@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module master (
+module i2c_master (
     input wire clock,
     input wire reset,  // Reset on high.
 

@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 
-module master_tb (
+module i2c_master_tb (
     input wire clock,
     input wire reset
 );
@@ -22,7 +22,7 @@ module master_tb (
   assign (pull1, pull0) sda = 1'b1;
 
   // UUT
-  master m (.*);
+  i2c_master m (.*);
 
   i2c_slave_echo #(.SLAVE_ADDR(SlaveAddress)) slave_inst (.*);
 
