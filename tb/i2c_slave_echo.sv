@@ -1,3 +1,5 @@
+// BUG: It got issue on sending ack on the third byte for some reason.
+
 module i2c_slave_echo #(
     parameter logic [6:0] SLAVE_ADDR = 7'h50
 ) (

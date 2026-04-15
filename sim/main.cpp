@@ -14,23 +14,22 @@ int main(int argc, char **argv) {
   top->trace(tfp, 99);
   tfp->open("waveform.vcd");
 
-  // Initial Reset
-  top->clock = 0;
-  top->reset = 1;
+  top->clk = 0;
+  top->rst = 1;
   for (int i = 0; i < 10; i++) {
     contextp->timeInc(1);
-    top->clock = !top->clock; // Toggle clock
+    top->clk = !top->clk; // Toggle clk
     top->eval();
     tfp->dump(contextp->time());
   }
-  top->reset = 0;
+  top->rst = 0;
 
   // Main Simulation Loop
   while (!contextp->gotFinish() && contextp->time() < 100000) {
     contextp->timeInc(1);
 
     // --- THIS IS THE TICK ---
-    top->clock = !top->clock;
+    top->clk = !top->clk;
 
     top->eval();
     tfp->dump(contextp->time());

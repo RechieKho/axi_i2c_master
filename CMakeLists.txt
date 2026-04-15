@@ -24,11 +24,14 @@ set(SIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/sim")
 set(RTL_DIR "${CMAKE_CURRENT_SOURCE_DIR}/rtl")
 set(TB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/tb")
 
-set(VERILATE_TOP_MODULE "i2c_master_tb")
+set(VERILATE_TOP_MODULE "axi_i2c_master_tb")
 set(VERILATE_SOURCES
   "${RTL_DIR}/i2c_master.sv"
   "${TB_DIR}/i2c_slave_echo.sv"
   "${TB_DIR}/i2c_master_tb.sv"
+  "${RTL_DIR}/axi_i2c_pkg.sv"
+  "${RTL_DIR}/axi_i2c_master.sv"
+  "${TB_DIR}/axi_i2c_master_tb.sv"
 )
 set(VERILATE_INCLUDE_DIRS
   "${APB_I2C_DIR}"
